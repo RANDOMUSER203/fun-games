@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Hangman</title>
+        <script>
+            document.addEventListener("DOMContentLoaded", () => {
+                const wordlist = [
+    "cat", "dog", "book", "ball", "tree", "car", "sun", "moon", "hat", "fish", "bird", "house", "cup", "shoe", "door", "milk", "star", "key", "bed", "pen", "map", "ring", "hand", "boat", "rice", "pot", "sock", "cake", "leaf", "wall", "glass", "face", "nose", "hair", "ear", "eye", "bag", "coin", "lamp", "road",
+    "window", "bottle", "castle", "forest", "pillow", "garden", "planet", "ticket", "coffee", "letter", "pencil", "camera", "guitar", "bridge", "battery", "butter", "cheese", "orange", "island", "market", "mission", "parcel", "shampoo", "blanket", "diamond", "vehicle", "picture", "airport", "station", "library", "printer", "button", "planetary", "fashion", "holiday", "service", "concert", "fossil", "harvest",
+    "metaphor", "labyrinth", "quarantine", "photosynthesis", "consequence", "rendezvous", "circumstance", "chrysanthemum", "miscellaneous", "onomatopoeia", "idiosyncrasy", "archipelago", "psychology", "philosophy", "renaissance", "ubiquitous", "transcendent", "exhilarating", "misconception", "infrastructure", "cryptography", "juxtaposition", "sesquipedalian", "bioluminescent", "thermodynamics", "neuroplasticity", "antidisestablishmentarianism", "flabbergasted", "hallucination", "impeccable", "inconsequential", "multiplicative", "unassailable", "conscientious", "heterogeneous", "intermittent", "perpendicular", "procrastinate", "subterranean", "equilibrium",
+    "elephant", "giraffe", "kangaroo", "alligator", "butterfly", "dolphin", "cheetah", "penguin", "porcupine", "raccoon", "hamster", "squirrel", "ostrich", "salamander", "tarantula", "hedgehog", "whale", "octopus", "squid", "seahorse", "buffalo", "coyote", "armadillo", "badger", "beaver", "chimpanzee", "gorilla", "lemur", "meerkat", "narwhal", "panda", "reindeer", "skunk", "tapir", "vulture", "yak", "zebra", "mole", "mongoose", "platypus",
+    "pizza", "burger", "spaghetti", "sushi", "taco", "omelette", "pancake", "waffle", "lasagna", "risotto", "cappuccino", "smoothie", "sandwich", "salad", "hummus", "guacamole", "brownie", "cupcake", "muffin", "bagel", "pretzel", "popcorn", "cereal", "granola", "yogurt", "tofu", "avocado", "ketchup", "mayonnaise", "mustard", "barbecue", "noodles", "dumpling", "sashimi", "ceviche", "fondue", "sorbet", "gelato", "margherita", "pepperoni", "espresso",
+    "canada", "brazil", "iceland", "sahara", "everest", "himalayas", "amazon", "sydney", "berlin", "tokyo", "kansas", "manila", "lisbon", "alps", "montreal", "ontario", "vancouver", "california", "alaska", "greenland", "ecuador", "santiago", "barcelona", "madrid", "prague", "vienna", "budapest", "nairobi", "cairo", "durban", "seoul", "delhi", "karachi", "jakarta", "mexico", "siberia", "catalonia", "milan", "athens",
+    "atom", "molecule", "neutron", "electron", "quantum", "gravity", "eclipse", "genome", "enzyme", "algorithm", "database", "network", "server", "compiler", "robotics", "artificial", "satellite", "telescope", "microscope", "thermometer", "radiation", "hydrogen", "oxygen", "electricity", "magnetism", "catalyst", "battery", "synthetic", "semiconductor", "cryptography", "wireless", "protocol", "bandwidth", "plasma", "nanotech", "biotech", "auger", "entropy",
+    "matrix", "inception", "avatar", "alien", "titanic", "frozen", "rocky", "casablanca", "gladiator", "birdman", "joker", "moana", "up", "coco", "batman", "superman", "et", "jaws", "psycho", "scream", "shrek", "avengers", "starwars", "lotr", "hunger", "potter", "incredibles", "terminator", "aliens", "interstellar", "memento", "gravity", "virginia", "philadelphia", "zodiac", "amadeus",
+    "run", "jump", "swim", "write", "paint", "drive", "climb", "whisper", "shout", "breathe", "create", "destroy", "imagine", "calculate", "compose", "assemble", "investigate", "discuss", "measure", "connect", "disconnect", "translate", "sprint", "tiptoe", "scribble", "contemplate", "negotiate", "illustrate", "navigate", "conquer", "repair", "construct", "deconstruct", "evaporate", "condense", "accelerate", "decelerate", "synthesize", "analyze",
+    "happy", "sad", "ancient", "modern", "tiny", "enormous", "fragile", "sturdy", "silent", "noisy", "brave", "cowardly", "gentle", "harsh", "delicate", "robust", "vibrant", "muted", "crisp", "blurry", "sparkling", "rusty", "pristine", "fickle", "serene", "tumultuous", "melancholic", "elated", "furtive", "blissful", "dreary", "radiant", "pale", "vivid", "soggy", "droughty", "icy", "steamy"
+    ]
+
+                const random_word = wordlist[Math.floor(Math.random() * wordlist.length)];
+
+                let indexes_guessed = []
+
+                let letters_guessed = []
+                let letters_incorrect = []
+
+                let word_letters = []
+
+                let word = document.getElementById("word")
+                let used_letters_text = document.getElementById("used_letters")
+                let lost_won = document.getElementById("lost_won")
+
+                for (let i = 0; i < random_word.length; i++) {
+                    word_letters.push("_")
+                }
+
+                word.textContent = word_letters.join(".")
+
+                let can_play = true
+
+                let title = document.getElementById("title-html")
+
+                let hue = 0
+
+                setInterval(()=> {
+                    hue = (hue + 0.05) % 360;
+                    title.style.filter = `hue-rotate(${hue}deg)`
+                }, 50)
+
+                document.addEventListener("keydown", function (e){
+                    if (!can_play){
+                        return
+                    }
+
+                    let keyDown = e.key.toLowerCase()
+
+                    if (keyDown.length > 1 || !(/^[a-zA-Z]$/.test(keyDown))) {
+                        return
+                    }
+                    
+                    if (letters_guessed.includes(e)) {
+                        return
+                    }
+                    
+                    let correct = false
+
+                    for (let i = 0; i < random_word.length; i++) {
+                        let letter_at_index = random_word[i]
+
+                        if (letter_at_index == keyDown) {
+                            word_letters[i] = keyDown
+
+                            correct = true
+                        }
+                    }
+
+                    if (!correct && !(letters_guessed.includes(keyDown))) {
+                        letters_incorrect.push(keyDown)
+
+                        console.log(letters_incorrect)
+
+                        used_letters_text.textContent = letters_incorrect.join(",")
+                    }
+
+                    letters_guessed.push(keyDown)
+
+                    if (!word_letters.includes("_")) {
+                        lost_won.textContent = "WON (:"
+                        lost_won.style.color = "rgb(20, 255, 20)"
+                        can_play = false
+                    }
+
+                    if (letters_incorrect.length > 6) {
+                        lost_won.textContent = `LOST ): The correct word was ${random_word.toUpperCase()}`
+                        lost_won.style.color = "rgb(255, 20, 20)"
+                        can_play = false
+                    }
+                    
+                    word.textContent = word_letters.join(".")
+                })
+            })
+        </script>
+    </head>
+    <body style="background-color: rgb(43, 42, 42);">
+        <div style="color: white; font-size: 60px; position: absolute;top: 50%;left: 50%;transform: translate(-50%, -50%); text-align: center;">
+            <p id="word"></p>
+            <p id ="used_letters"></p>
+            <p id ="lost_won"></p>
+        </div>
+
+        <p style="color: rgb(255, 0, 0); font-size: 120px; position: absolute;top   : 10%;left: 50%;transform: translate(-50%, -50%); text-align: center; filter: hue-rotate(0);" id = "title-html">HANGMAN</p>
+    </body>
+</html>
